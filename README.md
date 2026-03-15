@@ -1,1 +1,116 @@
-# ai-adaptive-learning-platform
+# AI Adaptive Learning Platform
+
+An open-source AI-powered adaptive learning system designed to personalize education using machine learning and intelligent recommendation algorithms.
+
+## Project Structure
+
+```text
+ai-adaptive-learning-platform
+|
+|-- backend
+|   `-- main.py
+|
+|-- ai-engine
+|   `-- recommendation_model.py
+|
+|-- docs
+|   `-- architecture.md
+|
+`-- README.md
+```
+
+## Vision
+
+Build an intelligent learning platform that adapts to each student's learning style, progress, and knowledge gaps.
+
+## Implemented Starter Features
+
+- FastAPI backend with health and recommendation endpoints
+- Explainable recommendation model with weighted scoring
+- Student profile-based ranking using:
+	- weak topics
+	- learning goals
+	- preferred format
+	- learner level
+- Architecture documentation for future expansion
+
+## Planned Features
+
+- AI-based learning path generation
+- Student knowledge modeling
+- Adaptive quizzes and assessments
+- AI recommendation system for learning resources
+- Learning analytics dashboard
+- Teacher monitoring tools
+
+## Technology Stack
+
+Backend:
+- Python
+- FastAPI
+
+AI Components:
+- Recommendation systems
+- Knowledge tracing models
+- AI-generated learning content
+
+Frontend (planned):
+- React / Next.js
+
+## Quick Start
+
+1. Create and activate a virtual environment.
+2. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+3. Start the backend from the `backend` folder:
+
+```bash
+uvicorn main:app --reload
+```
+
+4. Open API docs:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## Example API Request
+
+`POST /api/v1/recommendations`
+
+```json
+{
+	"student_id": "student-001",
+	"weak_topics": ["python", "machine learning"],
+	"goals": ["fastapi", "recommendation"],
+	"level": "intermediate",
+	"preferred_format": "project",
+	"top_k": 5
+}
+```
+
+## Roadmap
+
+Phase 1:
+Core architecture and adaptive learning engine
+
+Phase 2:
+Student progress tracking and recommendation system
+
+Phase 3:
+AI-driven learning path generation
+
+Phase 4:
+Full learning analytics dashboard
+
+## Contribution
+
+This project welcomes contributors interested in AI, education technology, and open-source development.
+
+## Goal
+
+Build an open-source adaptive learning engine that can be used by educational platforms, researchers, and developers.
