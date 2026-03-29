@@ -32,16 +32,22 @@ Build an intelligent learning platform that adapts to each student's learning st
 	- learning goals
 	- preferred format
 	- learner level
+- **Learning Path Generator** - Creates personalized, multi-phase learning paths:
+	- Foundation phase for weak topic reinforcement
+	- Development phase for skill advancement
+	- Mastery phase for advanced goals
+	- Progressive difficulty alignment
+	- Milestone-based progression tracking
 - Architecture documentation for future expansion
 
 ## Planned Features
 
-- AI-based learning path generation
-- Student knowledge modeling
+- Student knowledge modeling and skill assessment
 - Adaptive quizzes and assessments
-- AI recommendation system for learning resources
 - Learning analytics dashboard
 - Teacher monitoring tools
+- Performance tracking and analytics
+- Integration with external learning resources
 
 ## Technology Stack
 

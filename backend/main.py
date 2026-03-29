@@ -26,8 +26,26 @@ def _load_recommendation_module():
     return module
 
 
+def _load_learning_path_module():
+    """Load ai-engine/learning_path_generator.py from a hyphenated folder name."""
+
+    module_path = (
+        Path(__file__).resolve().parent.parent / "ai-engine" / "learning_path_generator.py"
+    )
+    spec = importlib.util.spec_from_file_location("learning_path_generator", module_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load module from {module_path}")
+
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 recommendation_model_module = _load_recommendation_module()
 model = recommendation_model_module.create_default_model()
+
+learning_path_module = _load_learning_path_module()
+path_generator = learning_path_module.create_default_generator()
 
 app = FastAPI(
     title="AI Adaptive Learning Platform API",
@@ -72,6 +90,36 @@ class RecommendationEnvelope(BaseModel):
     generated_by: str
 
 
+class PathMilestoneResponse(BaseModel):
+    milestone_id: str
+    title: str
+    weeks: int
+    topics: List[str]
+    target_level: str
+    estimated_hours: int
+    description: str
+
+
+class LearningPathRequest(BaseModel):
+    student_id: str = Field(..., min_length=2, max_length=64)
+    weak_topics: List[str] = Field(default_factory=list)
+    goals: List[str] = Field(default_factory=list)
+    level: str = Field(default="intermediate", pattern="^(beginner|intermediate|advanced)$")
+    target_level: str = Field(default="advanced", pattern="^(beginner|intermediate|advanced)$")
+    weeks_available: int = Field(default=12, ge=4, le=52)
+
+
+class LearningPathResponse(BaseModel):
+    path_id: str
+    student_id: str
+    goal: str
+    current_level: str
+    target_level: str
+    duration_weeks: int
+    milestones: List[PathMilestoneResponse]
+    total_estimated_hours: int
+
+
 @app.get("/")
 def root() -> dict:
     return {
@@ -100,6 +148,45 @@ def get_recommendations(payload: StudentProfileRequest) -> RecommendationEnvelop
         student_id=payload.student_id,
         recommendations=[RecommendationResponse(**item) for item in recommendations],
         generated_by="recommendation_model_v1",
+    )
+
+
+@app.post("/api/v1/learning-paths", response_model=LearningPathResponse)
+def generate_learning_path(payload: LearningPathRequest) -> LearningPathResponse:
+    """Generate a personalized learning path for a student.
+
+    Creates a structured, multi-phase learning path that progressively guides
+    the student from their current level through weak topics toward their goals.
+    """
+    learning_path = path_generator.generate_path(
+        student_id=payload.student_id,
+        weak_topics=payload.weak_topics,
+        goals=payload.goals,
+        current_level=payload.level,
+        target_level=payload.target_level,
+        weeks_available=payload.weeks_available,
+    )
+
+    return LearningPathResponse(
+        path_id=learning_path.path_id,
+        student_id=learning_path.student_id,
+        goal=learning_path.goal,
+        current_level=learning_path.current_level,
+        target_level=learning_path.target_level,
+        duration_weeks=learning_path.duration_weeks,
+        milestones=[
+            PathMilestoneResponse(
+                milestone_id=m.milestone_id,
+                title=m.title,
+                weeks=m.weeks,
+                topics=m.topics,
+                target_level=m.target_level,
+                estimated_hours=m.estimated_hours,
+                description=m.description,
+            )
+            for m in learning_path.milestones
+        ],
+        total_estimated_hours=learning_path.total_estimated_hours,
     )
 
 
