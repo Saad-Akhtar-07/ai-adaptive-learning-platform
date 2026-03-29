@@ -41,11 +41,29 @@ def _load_learning_path_module():
     return module
 
 
+def _load_skill_assessment_module():
+    """Load ai-engine/skill_assessment_engine.py from a hyphenated folder name."""
+
+    module_path = (
+        Path(__file__).resolve().parent.parent / "ai-engine" / "skill_assessment_engine.py"
+    )
+    spec = importlib.util.spec_from_file_location("skill_assessment_engine", module_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load module from {module_path}")
+
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 recommendation_model_module = _load_recommendation_module()
 model = recommendation_model_module.create_default_model()
 
 learning_path_module = _load_learning_path_module()
 path_generator = learning_path_module.create_default_generator()
+
+skill_assessment_module = _load_skill_assessment_module()
+assessment_engine = skill_assessment_module.create_default_assessment_engine()
 
 app = FastAPI(
     title="AI Adaptive Learning Platform API",
@@ -120,6 +138,38 @@ class LearningPathResponse(BaseModel):
     total_estimated_hours: int
 
 
+class TopicAttemptRequest(BaseModel):
+    topic: str = Field(..., min_length=1, max_length=64)
+    score: float = Field(..., ge=0, le=100)
+    difficulty: str = Field(default="beginner", pattern="^(beginner|intermediate|advanced)$")
+    time_spent_minutes: int = Field(default=10, ge=1, le=240)
+
+
+class SkillAssessmentRequest(BaseModel):
+    student_id: str = Field(..., min_length=2, max_length=64)
+    target_topics: List[str] = Field(default_factory=list)
+    attempts: List[TopicAttemptRequest] = Field(default_factory=list)
+
+
+class TopicAssessmentResponse(BaseModel):
+    topic: str
+    score: float
+    proficiency: str
+    attempt_count: int
+    avg_time_spent_minutes: int
+
+
+class SkillAssessmentResponse(BaseModel):
+    student_id: str
+    overall_score: float
+    overall_proficiency: str
+    topic_breakdown: List[TopicAssessmentResponse]
+    strengths: List[str]
+    gaps: List[str]
+    recommended_next_steps: List[str]
+    generated_by: str
+
+
 @app.get("/")
 def root() -> dict:
     return {
@@ -187,6 +237,36 @@ def generate_learning_path(payload: LearningPathRequest) -> LearningPathResponse
             for m in learning_path.milestones
         ],
         total_estimated_hours=learning_path.total_estimated_hours,
+    )
+
+
+@app.post("/api/v1/skill-assessment", response_model=SkillAssessmentResponse)
+def generate_skill_assessment(payload: SkillAssessmentRequest) -> SkillAssessmentResponse:
+    """Evaluate learner proficiency and identify strengths and gaps."""
+    assessment_attempts = [
+        skill_assessment_module.AssessmentAttempt(
+            topic=attempt.topic,
+            score=attempt.score,
+            difficulty=attempt.difficulty,
+            time_spent_minutes=attempt.time_spent_minutes,
+        )
+        for attempt in payload.attempts
+    ]
+
+    result = assessment_engine.assess(
+        attempts=assessment_attempts,
+        target_topics=payload.target_topics,
+    )
+
+    return SkillAssessmentResponse(
+        student_id=payload.student_id,
+        overall_score=result["overall_score"],
+        overall_proficiency=result["overall_proficiency"],
+        topic_breakdown=[TopicAssessmentResponse(**item) for item in result["topic_breakdown"]],
+        strengths=result["strengths"],
+        gaps=result["gaps"],
+        recommended_next_steps=result["recommended_next_steps"],
+        generated_by="skill_assessment_engine_v1",
     )
 
 

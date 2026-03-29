@@ -12,6 +12,8 @@ ai-adaptive-learning-platform
 |
 |-- ai-engine
 |   `-- recommendation_model.py
+|   `-- learning_path_generator.py
+|   `-- skill_assessment_engine.py
 |
 |-- docs
 |   `-- architecture.md
@@ -38,11 +40,16 @@ Build an intelligent learning platform that adapts to each student's learning st
 	- Mastery phase for advanced goals
 	- Progressive difficulty alignment
 	- Milestone-based progression tracking
+- **Skill Assessment Engine** - Evaluates learner proficiency from attempts:
+	- Topic-level weighted scoring with proficiency bands
+	- Overall learner proficiency estimation
+	- Automatic strengths and skill gap detection
+	- Actionable next-step recommendations
 - Architecture documentation for future expansion
 
 ## Planned Features
 
-- Student knowledge modeling and skill assessment
+- Student knowledge modeling
 - Adaptive quizzes and assessments
 - Learning analytics dashboard
 - Teacher monitoring tools
@@ -96,6 +103,29 @@ http://127.0.0.1:8000/docs
 	"level": "intermediate",
 	"preferred_format": "project",
 	"top_k": 5
+}
+```
+
+`POST /api/v1/skill-assessment`
+
+```json
+{
+	"student_id": "student-001",
+	"target_topics": ["python", "machine learning", "fastapi"],
+	"attempts": [
+		{
+			"topic": "python",
+			"score": 78,
+			"difficulty": "intermediate",
+			"time_spent_minutes": 24
+		},
+		{
+			"topic": "machine learning",
+			"score": 62,
+			"difficulty": "intermediate",
+			"time_spent_minutes": 31
+		}
+	]
 }
 ```
 
